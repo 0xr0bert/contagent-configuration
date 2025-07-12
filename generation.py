@@ -3,6 +3,7 @@ import pandas as pd
 import numpy as np
 import networkx
 import os
+import sys
 from scipy.stats import truncnorm, lognorm
 from uuid import uuid5, UUID
 from datetime import datetime
@@ -11,11 +12,11 @@ from datetime import datetime
 currentdate = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
 n_runs = 100
 n_agents = 1000
-alpha = 1.0
+alpha = float(sys.argv[1])
 relationship_sd = 0.05
 
 # Make dirs
-outputdir = f"out-{currentdate}"
+outputdir = f"out-{alpha}-{currentdate}"
 os.makedirs(outputdir)
 
 
@@ -202,3 +203,4 @@ def create_run_data(run: int):
 
 for i in range(n_runs):
     create_run_data(i)
+
