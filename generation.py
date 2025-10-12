@@ -165,7 +165,7 @@ def create_run_data(run: int):
     for edge in network.edges:
         network.edges[edge[0], edge[1]]["weight"] = lognorm.rvs(1)
 
-    friends = np.full(n_agents, {})
+    friends = [{} for _ in range(n_agents)]
     for edge in network.edges:
         friends[edge[0]][agents_n_df.iloc[edge[1]]["uuid"]] = network.edges[edge[0], edge[1]]["weight"]
     

@@ -17,7 +17,7 @@ generate_behaviours = run == 0
 relationship_sd = 0.05
 
 # Make dirs
-outputdir = f"out-{alpha}-10k"
+outputdir = f"out-{alpha}-10k-e1"
 os.makedirs(outputdir, exist_ok=True)
 
 
@@ -170,7 +170,7 @@ def create_run_data(run: int):
     for edge in network.edges:
         network.edges[edge[0], edge[1]]["weight"] = lognorm.rvs(1)
 
-    friends = np.full(n_agents, {})
+    friends = [{} for _ in range(n_agents)]
     for edge in network.edges:
         friends[edge[0]][agents_n_df.iloc[edge[1]]["uuid"]] = network.edges[edge[0], edge[1]]["weight"]
     
