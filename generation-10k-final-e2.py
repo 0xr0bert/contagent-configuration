@@ -17,7 +17,7 @@ generate_behaviours = run == 0
 relationship_sd = 0.05
 
 # Make dirs
-outputdir = f"out-{alpha}-10k"
+outputdir = f"out-{alpha}-10k-e2"
 os.makedirs(outputdir, exist_ok=True)
 
 
