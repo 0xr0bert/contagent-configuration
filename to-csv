@@ -1,0 +1,52 @@
+#!/usr/bin/env python
+
+import polars as pl
+import os
+import sys
+import zstandard as zstd
+import json
+
+def read_output(path):
+    dctx = zstd.ZstdDecompressor()
+    with open(path, "rb") as f:
+        with dctx.stream_reader(f) as reader:
+            return json.load(reader)
+        
+def read_json(path):
+    with open(path, "r") as f:
+        return json.load(f)
+    
+def process_n_performers(behaviours, output):
+    behaviours_m = {b["uuid"]: b["name"] for b in behaviours}
+    return pl.from_dicts(
+        [{
+            behaviours_m[k]: v for k, v in row["n_performers"].items()
+        } for row in output]
+    )
+
+def process_acts(beliefs, output, type):
+    beliefs_m = {b["uuid"]: b["name"] for b in beliefs}
+    return pl.from_dicts(
+        [{
+            beliefs_m[k]: v for k, v in row[type].items()
+        } for row in output]
+    )
+
+def process_output(folder, alpha, delta, run):
+    beliefs = read_json(os.path.join(folder, f"beliefs_{run}.json"))
+    behaviours = read_json(os.path.join(folder, "behaviours.json"))
+    output = read_output(os.path.join(folder, f"output_{run}.json.zst"))
+
+    process_n_performers(behaviours, output).write_csv(os.path.join(folder, f"output_n_performers_{run}_{alpha}_{delta}.csv"))
+    process_acts(beliefs, output, "mean_activations").write_csv(os.path.join(folder, f"output_mean_acts_{run}_{alpha}_{delta}.csv"))
+    process_acts(beliefs, output, "sd_activations").write_csv(os.path.join(folder, f"output_sd_acts_{run}_{alpha}_{delta}.csv"))
+    process_acts(beliefs, output, "median_activations").write_csv(os.path.join(folder, f"output_median_acts_{run}_{alpha}_{delta}.csv"))
+    process_acts(beliefs, output, "nonzero_activations").write_csv(os.path.join(folder, f"output_nonzero_acts_{run}_{alpha}_{delta}.csv"))
+
+
+if __name__ == "__main__":
+    folder = sys.argv[1]
+    alpha = sys.argv[2]
+    delta = sys.argv[3]
+    run = sys.argv[4]
+    process_output(folder, alpha, delta, run)

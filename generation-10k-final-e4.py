@@ -149,7 +149,8 @@ def create_run_data(run: int):
 
     agent_n_ns = uuid5(AGENT_NS, f"agents_{run}")
     agents_n_df = pd.DataFrame({
-        "uuid": [str(uuid5(agent_n_ns, str(i))) for i in range(n_agents)]
+        "uuid": [str(uuid5(agent_n_ns, str(i))) for i in range(n_agents)],
+        "interventionAgent": np.random.choice([True, False], size=n_agents, p=[0.2, 0.8])
     })
     agents_n_df["activations"] = [
         [{
